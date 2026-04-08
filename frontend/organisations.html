@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <link rel="stylesheet" href="org.css">
+    <title>Organisation App</title>
+
+    <style>
+        .modal-class {
+            display:none;
+            position: fixed;
+            top:0; left:0;
+            width:100%;
+            height:100%;
+            background: rgba(0,0,0,0.5);
+            justify-content:center;
+            align-items:center;
+        }
+
+        #modal-content {
+            background:white;
+            padding:20px;
+            width:300px;
+            border-radius:8px;
+        }
+
+        .org-card {
+            background:white;
+            padding:15px;
+            margin:10px;
+            border-radius:10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div style="display: flex; justify-content: center;">
+        <div style="background-color:#C3CC9B; width: 400vh; padding:20px;">
+
+            <h1>Create Organisation</h1>
+
+            <div id="create" style="display:flex; gap:10px;">
+                <input id="title" type="text" placeholder="title" required/>
+                <textarea id="description" placeholder="description" required></textarea>
+                <button onclick="org()">Create</button>
+            </div>
+
+            <hr/>
+
+            <div id="organisations"></div>
+
+            <!-- MODAL -->
+            <div id="modal" class="modal-class">
+                <div id="modal-content">
+                    <h3>Add Member</h3>
+
+                    <input id="membername" type="text" placeholder="Member Name"/>
+                    <input id="orgname" type="text" placeholder="organisation Name"/>
+
+                    <br><br>
+
+                    <button id="save">Save</button>
+                    <button id="cancel">Cancel</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+<script>
+
+// let orgname = null;
+
+/* ---------------- CREATE ORG ---------------- */
+async function org() {
+    const title = document.getElementById("title").value;
+    const description = document.getElementById("description").value;
+    const token = localStorage.getItem("token");
+
+    const res = await axios.post(
+        "http://localhost:3000/organisation",
+        { title, description },
+        { headers: { token } }
+    );
+
+    showorganisation(res.data.orgid, token);
+}
+
+/* ---------------- SHOW ORG ---------------- */
+async function showorganisation(orgid, token) {
+
+    const orgDiv = document.getElementById("organisations");
+
+    const res = await axios.get("http://localhost:3000/organisation", {
+        headers: { token },
+        params: { orgid }
+    });
+
+    const card = document.createElement("div");
+    card.classList.add("org-card");
+
+    const title = document.createElement("h3");
+    const desc = document.createElement("p");
+    const members = document.createElement("p");
+    const btn = document.createElement("button");
+
+    title.innerHTML = res.data.title;
+    desc.innerHTML = res.data.description;
+
+    members.id = `members-${res.data._id}`;
+    members.innerHTML =
+        res.data.members.length === 0
+            ? "No members"
+            : res.data.members.map(m => m.name).join(", ");
+
+    btn.innerHTML = "Add Member";
+    btn.onclick = () => {
+        document.getElementById("modal").style.display = "flex";
+    };
+
+    card.appendChild(title);
+    card.appendChild(desc);
+    card.appendChild(members);
+    card.appendChild(btn);
+
+    orgDiv.appendChild(card);
+}
+
+/* ---------------- MODAL CANCEL ---------------- */
+document.getElementById("cancel").addEventListener("click", () => {
+    document.getElementById("modal").style.display = "none";
+});
+
+/* ---------------- ADD MEMBER ---------------- */
+document.getElementById("save").addEventListener("click", async () => {
+    const token = localStorage.getItem("token");
+    const membername = document.getElementById("membername").value;
+    const orgname = document.getElementById("orgname").value;
+
+
+    if (!membername) {
+        alert("Enter member name!");
+        return;
+    }
+
+    await axios.post(
+        "http://localhost:3000/addmember",
+        {  orgname:orgname, membername:membername 
+        },
+        { headers: { token } }
+    );
+
+    // UPDATE UI instantly
+    updateMembersUI(orgname, membername);
+
+    document.getElementById("modal").style.display = "none";
+    document.getElementById("membername").value = "";
+});
+
+/* ---------------- UPDATE FRONTEND FAST ---------------- */
+function updateMembersUI(orgname, newMember) {
+    const memberTag = document.getElementById(`members-${orgname}`);
+
+    if (memberTag.innerHTML === "No members") {
+        memberTag.innerHTML = newMember;
+    } else {
+        memberTag.innerHTML += ", " + newMember;
+    }
+}
+
+</script>
+
+</body>
+</html>

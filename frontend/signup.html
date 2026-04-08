@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="signup.css">
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    
+</head>
+<body>
+    <div id="container">
+        <form id="form">
+            <input id="1" name="username" type="text" placeholder="enter username" required/>
+            <input id="2" name="password" type="text" placeholder="enter password" required/>
+            <button type="submit">signup</button>
+
+    
+        </form>
+        <p id="messsage"></p>
+
+    </div>
+    <!-- <script>
+        document.getElementById("form").addEventListener("submit",async(e)=>{
+            e.preventDefault();
+            const username=document.getElementById("1").value;
+            const password=document.getElementById("2").value;
+
+            const res=await axios.post("http://localhost:3000/signup",{
+                username:username,
+                password:password
+            });
+            if(res.status==200){
+                document.getElementById("messsage").innerText=res.data.message;
+
+            }
+
+            if(res.status==400){
+                window.location.href="/signin.html";
+            }else{
+                document.getElementById("messsage").innerText="something went wrong"
+            }
+        
+        
+        })
+
+    </script> -->
+    <script>
+        document.getElementById("form")
+        .addEventListener("submit", async (e) => {
+        
+            e.preventDefault();
+        
+            const username =
+                document.getElementById("1").value;
+        
+            const password =
+                document.getElementById("2").value;
+        
+            try {
+        
+                const res = await axios.post(
+                    "http://localhost:3000/signup",
+                    {
+                        username: username,
+                        password: password
+                    }
+                );
+        
+                // success
+                document.getElementById("messsage")
+                    .innerText = res.data.message;
+                
+                setTimeout(() => {
+                        window.location.href =
+                            "/signin";
+                }, 2000);
+        
+             
+        
+            } catch (error) {
+        
+                // user already exists (400)
+                if (error.response.status === 400) {
+        
+                    document.getElementById("messsage")
+                        .innerText =
+                        error.response.data.message;
+        
+                    // redirect to signin page
+                    setTimeout(() => {
+                        window.location.href =
+                            "/signin";
+                    }, 2000);
+        
+                } else {
+        
+                    document.getElementById("messsage")
+                        .innerText =
+                        "Something went wrong";
+        
+                }
+        
+            }
+        
+        });
+        </script>
+</body>
+</html>

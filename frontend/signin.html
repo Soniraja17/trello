@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <link rel="stylesheet" href="signup.css">
+    
+</head>
+<body>
+    <div id="container">
+        <form id="form">
+            <input id="1" type="text" placeholder="ente username" required>
+            <input id="2" type="text" placeholder="ente password" required>
+            <button type="submit">signin</button>
+
+        </form>
+        <p id="message"></p>
+    </div>
+    <script>
+        document.getElementById("form").addEventListener("submit",async(e)=>{
+            e.preventDefault();
+            const username=document.getElementById("1").value;
+            const password=document.getElementById("2").value;
+
+            try {
+
+                const res=await axios.post("http://localhost:3000/signin",{
+                    username:username,
+                    password:password
+                })
+
+                const token=res.data.token;
+                localStorage.setItem("token",token);
+
+                setTimeout(()=>{
+                    window.location.href="/organisation-data"
+                },1000)
+                
+            } catch (error) {
+                if(error.response.status===400){
+                    document.getElementById("message").innerText=error.response.data.message;
+                    
+                }else{
+                    document.getElementById("message").innerText="something went worng";
+
+                }
+                
+            }
+        
+        
+        })
+    </script>
+</body>
+
+</html>
